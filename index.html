@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MHD RAZI</title>
+  <meta name="description" content="Cinematic cyber-futuristic 3D portfolio with neon glassmorphism and WebGL." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="Generated Image September 19, 2025 - 8_08AM (1).png" crossorigin />
+  <link href="Generated Image September 19, 2025 - 8_08AM (1).png" rel="stylesheet" />
+  <link rel="icon" href="Generated Image September 19, 2025 - 8_08AM (1).png" type="image/x-icon">
+  <style>
+    
+
+    :root {
+      --bg: #070910;
+      --panel: rgba(10, 14, 24, 0.55);
+      --glass: rgba(255,255,255,0.06);
+      --text: #e6ecff;
+      --muted: #9aa6c0;
+      --neon-1: #60a5fa;
+      --neon-2: #a78bfa;
+      --neon-3: #22d3ee;
+      --neon-4: #f472b6;
+      --grid: rgba(120, 155, 255, 0.08);
+      --border: rgba(120, 155, 255, 0.18);
+      --shadow-strong: 0 20px 80px rgba(0,0,0,0.6);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Outfit, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 75% -10%, rgba(96,165,250,0.12), transparent 60%),
+                  radial-gradient(900px 600px at -10% 0%, rgba(167,139,250,0.16), transparent 60%),
+                  var(--bg);
+      overflow-x: hidden;
+    }
+    .gradient-overlay {
+      position: fixed; inset: -20% -10% -10% -10%; z-index: -1; pointer-events: none;
+      background: conic-gradient(from 180deg at 50% 50%, var(--neon-1), var(--neon-2), var(--neon-3), var(--neon-4), var(--neon-1));
+      mix-blend-mode: color-dodge; filter: blur(80px) saturate(120%);
+      opacity: 0.25;
+      transition: filter 600ms ease, opacity 600ms ease;
+    }
+    /* Preloader */
+    .preloader {
+      position: fixed; inset: 0; display: grid; place-items: center; background: #05070d; z-index: 9999;
+    }
+    .cube {
+      width: 60px; height: 60px; position: relative; transform-style: preserve-3d; animation: spin 2.8s linear infinite;
+      filter: drop-shadow(0 8px 24px rgba(130, 180, 255, 0.45));
+    }
+    .cube span {
+      position: absolute; inset: 0; border: 2px solid var(--neon-2); background: linear-gradient(135deg, rgba(96,165,250,0.2), rgba(167,139,250,0.2));
+      backdrop-filter: blur(6px);
+    }
+    .cube .top { transform: rotateX(90deg) translateZ(30px); }
+    .cube .bottom { transform: rotateX(-90deg) translateZ(30px); }
+    .cube .front { transform: translateZ(30px); }
+    .cube .back { transform: rotateY(180deg) translateZ(30px); }
+    .cube .left { transform: rotateY(-90deg) translateZ(30px); }
+    .cube .right { transform: rotateY(90deg) translateZ(30px); }
+    @keyframes spin { to { transform: rotateX(360deg) rotateY(360deg); } }
+    /* Cube preloader */
+    @media (prefers-reduced-motion: reduce) {
+      .cube { animation: none !important; }
+    }
+    /* Nav */
+    header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--border); backdrop-filter: saturate(160%) blur(8px); background: rgba(5,7,13,0.55); }
+    .nav { max-width: 1200px; margin: 0 auto; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: 0.6px; }
+    .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--neon-1), var(--neon-3)); box-shadow: 0 0 20px var(--neon-1), inset 0 0 12px rgba(255,255,255,0.15); }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-weight: 700; }
+    nav a:hover { color: var(--text); text-shadow: 0 0 10px var(--neon-3); }
+
+    /* Canvas layers */
+    #webgl { position: fixed; inset: 0; z-index: -2; }
+    #cursor-canvas { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+
+    /* Sections */
+    main { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+    section { padding: 80px 0; }
+    .glass { background: var(--glass); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-strong); backdrop-filter: blur(12px) saturate(140%); }
+    .section-title { font-size: clamp(18px, 2vw, 22px); color: var(--muted); margin: 0 0 10px; letter-spacing: 1.5px; text-transform: uppercase; }
+    .headline { font-size: clamp(28px, 6vw, 56px); margin: 0 0 14px; line-height: 1.1; text-shadow: 0 4px 18px rgba(96,165,250,0.3); }
+    .muted { color: var(--muted); }
+
+    /* Hero */
+    .hero { min-height: calc(100dvh - 70px); display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: center; }
+    .hero-left { padding: 18px; }
+    .typing { font-weight: 600; color: var(--neon-3); text-shadow: 0 0 12px rgba(34,211,238,0.6); min-height: 28px; }
+    .cta { display: flex; gap: 12px; margin-top: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); text-decoration: none; color: var(--text); font-weight: 800; background: linear-gradient(135deg, rgba(96,165,250,0.2), rgba(167,139,250,0.2)); }
+    .btn.primary { background: linear-gradient(135deg, var(--neon-1), var(--neon-2)); color: #081018; box-shadow: 0 10px 30px rgba(96,165,250,0.45); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 50px rgba(96,165,250,0.35); }
+    .magnet { transition: transform 0.08s ease; will-change: transform; }
+
+    .hero-right { display: grid; place-items: center; }
+    .holo {
+      width: min(420px, 90%); aspect-ratio: 1/1; border-radius: 20px; position: relative;
+      background: radial-gradient(60% 50% at 40% 30%, rgba(96,165,250,0.2), transparent 60%), var(--panel);
+      border: 1px solid var(--border); box-shadow: inset 0 0 60px rgba(96,165,250,0.08), var(--shadow-strong);
+      overflow: hidden;
+    }
+    .scanline { position: absolute; inset: 0; background: repeating-linear-gradient( to bottom, rgba(255,255,255,0.06) 0 2px, rgba(255,255,255,0.0) 2px 4px ); mix-blend-mode: screen; animation: scan 3s linear infinite; }
+    @keyframes scan { to { transform: translateY(6px); } }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .about .panel { padding: 18px; }
+    .underline { border-bottom: 2px solid var(--neon-3); box-shadow: 0 6px 18px rgba(34,211,238,0.35); display: inline-block; }
+
+    /* Skills */
+    .skills-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    .skill { aspect-ratio: 1/1; display: grid; place-items: center; border-radius: 16px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(96,165,250,0.08), rgba(167,139,250,0.06)); box-shadow: var(--shadow-strong); position: relative; transform-style: preserve-3d; transition: transform 300ms ease, box-shadow 300ms ease; }
+    .skill:hover { transform: translateY(-6px) rotateX(6deg) rotateY(-6deg); box-shadow: 0 20px 60px rgba(167,139,250,0.35); }
+    .skill .icon { font-size: 28px; filter: drop-shadow(0 0 14px rgba(96,165,250,0.55)); }
+    .bar { position: absolute; left: 10%; right: 10%; bottom: 12%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--neon-1), var(--neon-4)); box-shadow: 0 0 18px var(--neon-1); transition: width 1200ms cubic-bezier(.2,.8,.2,1); }
+
+    /* Projects */
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card3d { perspective: 1000px; }
+    .card3d .inner { transform-style: preserve-3d; position: relative; border-radius: 18px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(34,211,238,0.08), rgba(96,165,250,0.08)); padding: 18px; height: 220px; transition: transform 600ms cubic-bezier(.2,.7,.2,1); box-shadow: var(--shadow-strong); }
+    .card3d:hover .inner { transform: rotateY(180deg); }
+    .card-face { position: absolute; inset: 0; backface-visibility: hidden; display: grid; place-items: center; text-align: center; padding: 18px; }
+    .card-back { transform: rotateY(180deg); }
+    .neon-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px, 40px 40px; mask-image: radial-gradient(60% 50% at 50% 50%, black 60%, transparent 85%); pointer-events: none; }
+
+    /* Contact */
+    .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field { display: grid; gap: 6px; }
+    .field input, .field textarea {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text);
+      outline: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .field input:focus, .field textarea:focus { box-shadow: 0 0 0 2px var(--neon-3), inset 0 0 0 1px rgba(255,255,255,0.06); }
+    .submit { justify-self: start; }
+    .ripple { position: relative; overflow: hidden; }
+    .ripple::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(96,165,250,0.35), transparent 60%); transform: scale(0); opacity: 0; transition: transform 500ms ease, opacity 700ms ease; }
+    .ripple:active::after { transform: scale(2.5); opacity: 1; }
+    .socials { display: flex; gap: 12px; align-items: center; }
+    .socials a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: rgba(255,255,255,0.04); text-decoration: none; color: var(--text); transition: transform 300ms ease; }
+    .socials a:hover { transform: rotateY(20deg) rotateX(-10deg) translateY(-4px); box-shadow: 0 14px 40px rgba(34,211,238,0.25); }
+
+    /* Footer */
+    footer { text-align: center; color: var(--muted); padding: 30px 0 60px; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .about, .contact { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: repeat(3, 1fr); }
+      .projects-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="webgl"></canvas>
+  <div class="gradient-overlay" id="gradient"></div>
+  <canvas id="cursor-canvas"></canvas>
+
+  <div class="preloader" id="preloader" aria-label="Loading">
+    <div class="cube" aria-hidden="true">
+      <span class="top"></span>
+      <span class="bottom"></span>
+      <span class="front"></span>
+      <span class="back"></span>
+      <span class="left"></span>
+      <span class="right"></span>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top">
+        <img src="f2d78352-7586-4ff9-b473-d4043f6f8913.png" alt="Profile" style="width: 34px; height: 34px; border-radius: 10px; margin-right: 10px;">
+        MHD RAZI
+      </a></a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+        <a href="#" id="musicToggle" aria-label="Toggle music">Music</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-left">
+        <p class="section-title">Welcome</p>
+        <h1 class="headline">Cinematic Cyber‑Futuristic Experiences</h1>
+        <div class="typing" id="typing"></div>
+        <div class="cta">
+          <a class="btn primary magnet" href="#projects">Explore Projects</a>
+          <a class="btn magnet" href="#contact">Contact Me</a>
+        </div>
+      </div>
+      <div>
+        <img src="Generated Image September 19, 2025 - 8_08AM (1).png" alt="" style="width: 100%; max-width: 420px; height: auto; border-radius: 20px; box-shadow: var(--shadow-strong);" />
+        <div class="">
+          <div class=""></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <p class="section-title">About</p>
+      <div class="about">
+        <div class="panel glass">
+          <h2 class="headline"><span class="underline">Designer‑Developer</span> hybrid</h2>
+          <p class="muted">I craft immersive, performant, and accessible 3D web experiences using WebGL and motion design. My work blends neon aesthetics with clean systems and robust engineering.</p>
+        </div>
+        <div class="panel glass">
+          <p class="muted">I am a curious and creative individual who enjoys exploring new ideas and learning something fresh every day.Technology, storytelling, and self-expression are close to my heart, and I love finding unique ways to combine them. My friends often describe me as energetic, humorous, and someone who can bring life into any conversation. I believe in staying positive, embracing challenges as opportunities, and constantly growing both personally and professionally..</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <p class="section-title">Skills</p>
+      <div class="skills-grid">
+        <div class="skill" data-level="92"><span class="icon">HTML</span><div class="bar"><span></span></div></div>
+        <div class="skill" data-level="90"><span class="icon">CSS</span><div class="bar"><span></span></div></div>
+        <div class="skill" data-level="86"><span class="icon">JS</span><div class="bar"><span></span></div></div>
+        <div class="skill" data-level="80"><span class="icon">Three</span><div class="bar"><span></span></div></div>
+        <div class="skill" data-level="78"><span class="icon">GSAP</span><div class="bar"><span></span></div></div>
+        <div class="skill" data-level="75"><span class="icon">A11y</span><div class="bar"><span></span></div></div>
+      </div>
+    </section>
+
+    <section id="projects" style="position: relative;">
+      <div class="neon-grid" aria-hidden="true"></div>
+      <p class="section-title">Projects</p>
+      <div class="projects-grid">
+        <div class="card3d">
+            <div class="inner" id="project1">
+         
+                <img src="10aa4a9dc369b9ded485af961c503e78.jpg" alt="mhd razi" style="width: 100%; max-width: 100%; height: auto; border-radius: 18px;"
+            </div>
+            <div class="card-face card-back muted"></div>
+            </div>
+        </div>
+        <div class="card3d">
+          <div class="inner">
+            <div class="card-face">Starfield Lab</div>
+            <div class="card-face card-back muted">GPU‑accelerated particles, constellation paths, audio reactive.</div>
+            <img src="2bcf9e6131498e96b0509b0675901328.jpg" alt="editing" style="width: 100%; max-width: 100%; height: auto; border-radius: 18px;">
+           
+          </div>
+        </div>
+        <div class="card3d">
+          <div class="inner">
+            <div class="card-face">Programming</div>
+            <div class="card-face card-back muted">Programming is very simple and beautiful</div>
+             <img src="38f2e4e6e6529b0943676a50bbc8c3f5.jpg" alt="programming" style="width: 100%; max-width: 110%; height: auto; border-radius: 22px;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <p class="section-title">Contact</p>
+      <div class="contact">
+        <form class="glass" style="padding: 18px;">
+          <div class="field"><label>Name</label><input type="text" placeholder="Your name" /></div>
+          <div class="field"><label>Email</label><input type="email" placeholder="you@example.com" /></div>
+          <div class="field"><label>Message</label><textarea rows="5" placeholder="Let's build something futuristic..."></textarea></div>
+          <button type="button" class="btn primary ripple submit magnet">Send Message</button>
+        </form>
+        <div class="glass" style="padding: 18px; display: grid; gap: 12px; align-content: start;">
+          <p class="muted">Find me</p>
+          <div class="socials">
+            <a href="#" aria-label="GitHub">GH</a>
+            <a href="#" aria-label="LinkedIn">in</a>
+            <a href="#" aria-label="Twitter">X</a>
+            <a href="#" aria-label="Dribbble">Db</a>
+            <a href="#" aria-label="youtube">YT</a>
+            <a href="#" aria-label="facebook">F</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> MHD RAZI — All rights reserved.
+  </footer>
+
+  <audio id="bgm" loop>
+    <source src="Mappila Mix Mashup ( 𝗦𝗹𝗼𝘄𝗲𝗱  𝗿𝗲𝘃𝗲𝗿𝗯 ).mp3" type="audio/mp3" />
+  </audio>
+  <audio src="Mappila Mix Mashup ( 𝗦𝗹𝗼𝘄𝗲𝗱  𝗿𝗲𝘃𝗲𝗿𝗯 ).mp3"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  
+  <script>
+    // Utility
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Typing effect
+    (function typing(){
+      const el = document.getElementById('typing');
+      const lines = [
+        'WebGL / Three.js • GSAP • Motion Design',
+        'Neon gradients • Glassmorphism • Cinematic UI',
+        'Accessible • Performant • Responsive'
+      ];
+      let i = 0, j = 0, erasing = false;
+      function tick(){
+        const current = lines[i];
+        if(!erasing){
+          j++;
+          el.textContent = current.slice(0, j);
+          if(j === current.length){ erasing = true; setTimeout(tick, 1500); return; }
+        } else {
+          j--;
+          el.textContent = current.slice(0, j);
+          if(j === 0){ erasing = false; i = (i + 1) % lines.length; }
+        }
+        setTimeout(tick, erasing ? 24 : 28);
+      }
+      tick();
+    })();
+
+    // Magnetic buttons
+    document.querySelectorAll('.magnet').forEach(btn => {
+      const strength = 22;
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width/2);
+        const y = e.clientY - (r.top + r.height/2);
+        btn.style.transform = `translate(${x/6}px, ${y/6}px)`;
+      });
+      btn.addEventListener('mouseleave', () => btn.style.transform = 'translate(0,0)');
+    });
+
+    // Dynamic gradient shift every 5s
+    (function gradientShift(){
+      const g = document.getElementById('gradient');
+      let t = 0;
+      setInterval(() => {
+        t += 1;
+        const blur = 60 + 40 * Math.sin(t/2);
+        g.style.filter = `hue-rotate(${(t*36)%360}deg) blur(${blur}px) saturate(120%)`;
+        g.style.opacity = 0.22 + 0.08*Math.sin(t/3);
+      }, 5000);
+    })();
+
+    // Three.js Scene: stars, particles, neon logo
+    const canvas = document.getElementById('webgl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const DPR = clamp(window.devicePixelRatio || 1, 1, 2);
+    renderer.setPixelRatio(DPR);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 0.4, 4);
+
+    // Lights
+    const amb = new THREE.AmbientLight(0x6688ff, 0.6); scene.add(amb);
+    const dir = new THREE.DirectionalLight(0x88bbff, 1.2); dir.position.set(3,5,2); scene.add(dir);
+
+    // Particles (starfield)
+    function createStars(count = 3000){
+      const geom = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      for(let i=0;i<count;i++){
+        const r = 80 * Math.random() + 20;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random()*2)-1);
+        pos[i*3] = r * Math.sin(phi) * Math.cos(theta);
+        pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+        pos[i*3+2] = r * Math.cos(phi);
+      }
+      geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.06, color: 0x88aaff, transparent: true, opacity: 0.9 });
+      const stars = new THREE.Points(geom, mat);
+      scene.add(stars);
+      return stars;
+    }
+    const stars = createStars(window.innerWidth < 980 ? 1200 : 3000);
+
+    // Floating particles ring
+    function createRing(count = 800){
+      const geom = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      for(let i=0;i<count;i++){
+        const r = 6 + Math.random()*2;
+        const a = Math.random()*Math.PI*2;
+        pos[i*3] = Math.cos(a)*r;
+        pos[i*3+1] = (Math.random()-0.5)*1.2;
+        pos[i*3+2] = Math.sin(a)*r;
+      }
+      geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.05, color: 0x22d3ee, transparent: true, opacity: 0.8 });
+      const pts = new THREE.Points(geom, mat);
+      scene.add(pts);
+      return pts;
+    }
+    const ring = createRing(window.innerWidth < 980 ? 400 : 800);
+
+    // Neon logo (torus knot)
+    const knotGeom = new THREE.TorusKnotGeometry(0.8, 0.26, 220, 30);
+    const neonMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, metalness: 0.6, roughness: 0.2, emissive: 0x1e3a8a, emissiveIntensity: 1.4 });
+    const knot = new THREE.Mesh(knotGeom, neonMat);
+    scene.add(knot);
+
+    // Resize
+    function resize(){
+      const w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize); resize();
+
+    // Mouse parallax
+    let targetRX = 0, targetRY = 0;
+    window.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      targetRY = nx * 0.2; // yaw
+      targetRX = ny * -0.15; // pitch
+    });
+
+    // Animate
+    const clock = new THREE.Clock();
+    function animate(){
+      const t = clock.getElapsedTime();
+      requestAnimationFrame(animate);
+      knot.rotation.x = t * 0.35; knot.rotation.y = t * 0.25;
+      ring.rotation.y = t * 0.05;
+      camera.rotation.x = lerp(camera.rotation.x, targetRX, 0.06);
+      camera.rotation.y = lerp(camera.rotation.y, targetRY, 0.06);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // GSAP scroll animations
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.glass, .skill, .card3d').forEach(el => {
+      gsap.from(el, { opacity: 0, y: 30, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
+    });
+    document.querySelectorAll('.skill').forEach(s => {
+      const lvl = clamp(+s.dataset.level || 60, 0, 100);
+      const bar = s.querySelector('.bar span');
+      ScrollTrigger.create({
+        trigger: s,
+        start: 'top 85%',
+        onEnter: () => bar.style.width = lvl + '%',
+      });
+    });
+
+    // Cursor orb with trails
+    const c = document.getElementById('cursor-canvas');
+    const ctx = c.getContext('2d');
+    function sizeCursor(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+    window.addEventListener('resize', sizeCursor); sizeCursor();
+    const trail = []; const maxTrail = 24;
+    let hoverHue = 190;
+    window.addEventListener('mousemove', (e) => {
+      trail.push({ x: e.clientX, y: e.clientY, t: Date.now() });
+      if(trail.length > maxTrail) trail.shift();
+    });
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => hoverHue = 300);
+      el.addEventListener('mouseleave', () => hoverHue = 190);
+    });
+    function drawCursor(){
+      ctx.clearRect(0,0,c.width,c.height);
+      for(let i=0;i<trail.length;i++){
+        const p = trail[i]; const k = i / trail.length;
+        const r = 16 * k + 6;
+        const hue = lerp(hoverHue, 160, 1-k);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+        ctx.fillStyle = `hsla(${hue}, 90%, ${60 + 20*(1-k)}%, ${0.08 + 0.08*k})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawCursor);
+    }
+    drawCursor();
+
+    // Music toggle
+    const bgm = document.getElementById('bgm');
+    const toggle = document.getElementById('musicToggle');
+    let playing = false;
+    toggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      if(!playing){ bgm.volume = 0.3; bgm.play(); toggle.textContent = 'Music ▌▌'; playing = true; }
+      else { bgm.pause(); toggle.textContent = 'Music ▶'; playing = false; }
+    });
+
+    // Preloader
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader').style.display = 'none';
+        // Create profile photo container
+        const profileContainer = document.createElement('div');
+        profileContainer.style.position = 'fixed';
+        profileContainer.style.bottom = '20px';
+        profileContainer.style.left = '20px';
+        profileContainer.style.width = '100px';
+        profileContainer.style.height = '100px';
+        profileContainer.style.borderRadius = '50%';
+        profileContainer.style.overflow = 'hidden';
+        profileContainer.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+        profileContainer.style.border = '2px solid var(--neon-1)'; // Optional neon border
+
+        // Create profile photo
+        const profilePhoto = document.createElement('img');
+        profilePhoto.src = 'f2d78352-7586-4ff9-b473-d4043f6f8913.png';
+        profilePhoto.style.transformOrigin = 'center'; // Ensure scaling from center
+        profilePhoto.style.transition = 'transform 0.3s ease-in-out'; // Add smooth transition
+        profileContainer.addEventListener('mouseenter', () => {
+            profilePhoto.style.transform = 'scale(1.1)'; // Zoom in on hover
+        });
+        profileContainer.addEventListener('mouseleave', () => {
+            profilePhoto.style.transform = 'scale(1)'; // Zoom back out
+        });
+        profilePhoto.alt = 'Profile Photo';
+        profilePhoto.style.width = '100%';
+        profilePhoto.style.height = '100%';
+        profilePhoto.style.objectFit = 'cover';
+
+        // Append photo to container, and container to body
+        profileContainer.appendChild(profilePhoto);
+        document.body.appendChild(profileContainer);
+      }, 600);
+    });
+  </script>
+</body>
+</html>

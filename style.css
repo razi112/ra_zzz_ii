@@ -1,0 +1,100 @@
+/* style.css */
+
+/* General Body Styles */
+body {
+    margin: 0;
+    overflow: hidden; /* Hide scrollbars */
+    background: linear-gradient(to bottom, #121212, #080808);
+    font-family: 'Roboto', sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: none; /* Hide default cursor */
+}
+
+/* Custom Cursor Styles */
+.custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(94, 148, 255, 0.8) 0%, rgba(130, 71, 229, 0.5) 50%, rgba(255, 56, 229, 0.2) 100%);
+    box-shadow: 0 0 20px rgba(130, 71, 229, 0.7);
+    pointer-events: none; /* Ensures the cursor doesn't interfere with clicks */
+    z-index: 1000; /* Ensure it's always on top */
+    mix-blend-mode: color-dodge; /* Neon effect */
+    transition: transform 0.2s ease, width 0.3s ease, height 0.3s ease;
+}
+
+/* Cursor Hover Effects */
+a:hover ~ .custom-cursor,
+button:hover ~ .custom-cursor,
+input:hover ~ .custom-cursor,
+textarea:hover ~ .custom-cursor {
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, rgba(255, 105, 180, 0.8) 0%, rgba(255, 0, 255, 0.5) 50%, rgba(255, 255, 0, 0.2) 100%);
+    box-shadow: 0 0 30px rgba(255, 0, 255, 0.7);
+    transform: rotate(45deg); /* Diamond shape */
+}
+
+/* Cursor Click Effect */
+.custom-cursor.active {
+    transform: scale(1.2);
+    transition: transform 0.1s ease;
+}
+
+/* Interactive Background */
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(to bottom, #1a1a1a, #000000);
+}
+
+/* Example Content (Remove or replace with your actual content) */
+.content {
+    text-align: center;
+    color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.content h1 {
+    font-size: 2.5em;
+    margin-bottom: 20px;
+}
+
+.content p {
+    font-size: 1.2em;
+    line-height: 1.6;
+}
+
+/* Example Interactive Elements */
+a, button {
+    color: #00ffff;
+    text-decoration: none;
+    padding: 10px 20px;
+    border: 1px solid #00ffff;
+    border-radius: 5px;
+    margin: 10px;
+    display: inline-block;
+    transition: all 0.3s ease;
+    background-color: transparent;
+    cursor: none; /* Important: Hide default cursor on interactive elements */
+}
+
+a:hover, button:hover {
+    background-color: rgba(0, 255, 255, 0.1);
+    box-shadow: 0 0 10px #00ffff;
+}
